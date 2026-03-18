@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expansion Completionist | World of Warcraft</title>
+  <style>
+    :root { --bg: #050913; --panel: rgba(10, 18, 34, .86); --hint: #b1d8ff; }
+    body { margin:0; min-height:100vh; background: radial-gradient(circle at 30% 20%, #0f1f36 0%, #040815 58%, #02040a 100%); color: #e3f6ff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; pointer-events: none; filter: brightness(.42) saturate(1.08); }
+    .container { width:min(1150px, 96vw); margin: 20px auto; background: var(--panel); border:1px solid rgba(80,150,236,.3); border-radius:14px; box-shadow:0 0 22px rgba(0,125,210,.35); padding:18px; }
+    h1 { margin:.2rem 0 .2rem; font-size:2rem; text-shadow:0 0 18px rgba(96, 170, 255, .45); }
+    .sub { color: rgba(175, 210, 255, .78); margin-bottom: 14px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap: 12px; margin-bottom:18px; align-items:center; }
+    .toolbar a, .toolbar button { text-decoration:none; background: linear-gradient(135deg, rgba(12,30,56,.96), rgba(6,16,38,.95)); border:1px solid rgba(108, 170, 255, .52); color:#d9eeff; padding:8px 12px; border-radius:8px; cursor:pointer; }
+    .toolbar input { background: rgba(7, 14, 30, .95); border:1px solid rgba(108, 170, 255, .35); color:#d9eeff; padding:8px 10px; border-radius:8px; min-width: 150px; }
+    .auth-panel { display:flex; flex-wrap:wrap; gap: 10px; align-items:center; margin: 10px 0 16px; padding: 12px; border:1px solid rgba(108, 170, 255, .28); border-radius:12px; background: rgba(7, 14, 30, .68); }
+    .auth-status { color: rgba(195, 224, 255, .88); font-size: .92rem; }
+    .account-note { color: rgba(184, 210, 238, .76); font-size: .84rem; margin-top: 6px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 13px; }
+    .exp-card { min-height: 155px; border-radius: 12px; padding: 14px; background: linear-gradient(140deg, rgba(3,10,21,.92), rgba(12,26,49,.86)); border:1px solid rgba(107,180,255,.24); position:relative; overflow:hidden; transition: transform .16s, box-shadow .18s; }
+    .exp-card:hover { transform: translateY(-2px); box-shadow:0 8px 20px rgba(70, 153, 255, .35); border-color: rgba(125, 194, 255, .54); }
+    .exp-card { color: #f4fbff; }
+    .exp-card h3 { margin:0; font-size: 1.1rem; color: #ffffff; text-shadow: 0 1px 6px rgba(0,0,0,.85); }
+    .exp-card .subline { font-size: .85rem; color: rgba(233, 244, 255, .95); margin-top:6px; text-shadow: 0 1px 5px rgba(0,0,0,.7); }
+    .meter { margin-top:10px; height: 10px; border-radius: 10px; background: rgba(0,0,0,.45); border:1px solid rgba(192, 220, 255, .35); overflow:hidden; }
+    .meter span { display:block; height:100%; width:0; background: linear-gradient(90deg, #3dd9ff, #94beff); box-shadow: 0 0 10px rgba(75, 170, 255, .7); }
+    .overall-meter { margin-top: 8px; height: 12px; border-radius: 10px; background: rgba(0,0,0,.35); border:1px solid rgba(180, 220, 255, .4); overflow:hidden; }
+    .overall-meter span { display:block; height:100%; width:0; background: linear-gradient(90deg, #6ad9ff, #b4e0ff); box-shadow: 0 0 12px rgba(95, 200, 255, .5); transition: width .25s ease; }
+    .exp-card::before { content:''; position:absolute; inset:0; background-color: rgba(0, 0, 0, .45); pointer-events:none; }
+    .exp-card > * { position: relative; z-index: 1; }
+    .completion-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(150, 255, 180, 0.96);
+      background: radial-gradient(circle at 35% 30%, rgba(120, 255, 155, 0.95), rgba(20, 145, 70, 0.96));
+      color: #ecfff2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      box-shadow: 0 0 14px rgba(64, 235, 120, 0.8);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <video id="wowBackgroundVideo" class="bg-video" autoplay muted loop playsinline preload="metadata"></video>
+  <div class="container">
+    <div class="toolbar">
+      <strong style="font-size:1rem; color:#e8f4ff; letter-spacing:.3px;">Expansion Completionist</strong>
+    </div>
+
+    <h1>World of Warcraft: Expansion Completionist</h1>
+    <div class="sub">Connect your Battle.net account, pick the character used for character-scoped data, and track expansion completion in one standalone app.</div>
+
+    <div class="auth-panel">
+      <button id="connectBattleNet" type="button">Connect Battle.net</button>
+      <span id="authStatus" class="auth-status">Checking Battle.net connection...</span>
+      <input id="realmInput" type="text" placeholder="Realm slug, e.g. darksorrow" />
+      <input id="characterInput" type="text" placeholder="Character, e.g. kazuhira" />
+      <button id="applyCharacter" type="button">Apply Character</button>
+    </div>
+    <div class="account-note">Collections such as mounts, pets, toys, and most transmogs are effectively account-wide through Blizzard collection APIs. Reputations and some profile categories still require a character because Blizzard exposes them as character data.</div>
+
+    <div id="progressSummary" class="sub">Loading progress…</div>
+    <div class="overall-meter"><span id="overallProgressFill"></span></div>
+    <div class="grid" id="expansionGrid"></div>
+  </div>
+
+  <script>
+    const WOW_BG_VIDEO_OPTIONS = [
+      'ashenvale-wow.3840x2160.mp4',
+      'grom-hellscream-wow.960x540.mp4',
+      'illidan-world-of-warcraft.960x540.mp4',
+      'mists-of-pandaria.3840x2160.mp4',
+      'shadowlands-lich-king.960x540.mp4',
+      'silvanas-dark-lady-rises.3840x2160.mp4',
+      'world-of-warcraft-cataclysm.1920x1080.mp4',
+      'world-of-warcraft-legion.3840x2160.mp4',
+      'wow-df.mp4',
+      'wow-wrath-of-the-lich-king.1920x1080.mp4'
+    ];
+
+    function initRandomBackgroundVideo(videoId, options) {
+      const video = document.getElementById(videoId);
+      if (!video || !Array.isArray(options) || !options.length) return;
+
+      const selected = options[Math.floor(Math.random() * options.length)];
+      video.src = encodeURI(`Videos/${selected}`);
+
+      const tryPlay = () => {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            const resume = () => {
+              video.play().catch(() => {});
+              window.removeEventListener('click', resume);
+              window.removeEventListener('keydown', resume);
+            };
+            window.addEventListener('click', resume, { once: true });
+            window.addEventListener('keydown', resume, { once: true });
+          });
+        }
+      };
+
+      video.addEventListener('loadedmetadata', tryPlay, { once: true });
+      video.load();
+    }
+
+    initRandomBackgroundVideo('wowBackgroundVideo', WOW_BG_VIDEO_OPTIONS);
+
+    const expansions = [
+      { key:'Classic', file:'Classic.html', img:'vanilla.png' },
+      { key:'The Burning Crusade', file:'The Burning Crusade.html', img:'TBC.png' },
+      { key:'Wrath of the Lich King', file:'Wrath of the Lich King.html', img:'WOTLK.png' },
+      { key:'Cataclysm', file:'Cataclysm.html', img:'Cata.png' },
+      { key:'Mists of Pandaria', file:'Mists of Pandaria.html', img:'mop.png' },
+      { key:'Warlords of Draenor', file:'Warlords of Draenor.html', img:'WoD.png' },
+      { key:'Legion', file:'Legion.html', img:'legion.png' },
+      { key:'Battle for Azeroth', file:'Battle for Azeroth.html', img:'bfa.png' },
+      { key:'Shadowlands', file:'Shadowlands.html', img:'shadowlands.png' },
+      { key:'Dragonflight', file:'Dragonflight.html', img:'dragonflight.png' },
+      { key:'The War Within', file:'The War Within.html', img:'tww.png' },
+      { key:'Midnight', file:'Midnight.html', img:'midnight.png' },
+      { key:'The Last Titan', file:'The Last Titan.html', img:'tlt.png' }
+    ];
+
+    const wowAggregateKey = 'expansionCompletionistWowAggregate_v1';
+    const wowRealmKey = 'expansionCompletionistBnetRealm';
+    const wowCharacterKey = 'expansionCompletionistBnetCharacter';
+
+    const grid = document.getElementById('expansionGrid');
+    const authStatus = document.getElementById('authStatus');
+    const realmInput = document.getElementById('realmInput');
+    const characterInput = document.getElementById('characterInput');
+
+    const hoverColor = {
+      'Classic': 'rgba(255, 224, 95, .95)',        // yellow
+      'The Burning Crusade': 'rgba(128, 255, 110, .95)', // green
+      'Wrath of the Lich King': 'rgba(120, 190, 255, 1)', // blue
+      'Cataclysm': 'rgba(220, 80, 70, 1)',       // red/black
+      'Mists of Pandaria': 'rgba(32, 130, 75, .95)',// dark green
+      'Warlords of Draenor': 'rgba(255, 145, 30, 1)', // dark orange
+      'Legion': 'rgba(120, 255, 80, 1)',        // bright green
+      'Battle for Azeroth': 'rgba(200, 200, 210, .95)', // gray
+      'Shadowlands': 'rgba(255, 255, 255, 1)',  // white
+      'Dragonflight': 'rgba(170, 170, 170, .95)', // gray
+      'The War Within': 'rgba(255, 80, 80, .95)', // red
+      'Midnight': 'rgba(55, 55, 120, .95)',        // midnight
+      'The Last Titan': 'rgba(255, 220, 100, .95)' // yellow
+    };
+
+    function computeLocalEpic() {
+      return expansions.map(e => ({ ...e, done: 0, total: 0, pct: 0, source: 'empty' }));
+    }
+
+    function readSelectedCharacter() {
+      const params = new URLSearchParams(window.location.search);
+      const realm = (params.get('realm') || localStorage.getItem(wowRealmKey) || 'darksorrow').toLowerCase();
+      const character = (params.get('character') || localStorage.getItem(wowCharacterKey) || 'kazuhira').toLowerCase();
+      return { realm, character };
+    }
+
+    function applyCharacterToInputs() {
+      const { realm, character } = readSelectedCharacter();
+      realmInput.value = realm;
+      characterInput.value = character;
+    }
+
+    async function refreshBattleNetStatus() {
+      try {
+        const response = await fetch('http://localhost:3000/api/blizzard/status');
+        const json = await response.json();
+        authStatus.textContent = json.authenticated
+          ? 'Battle.net connected. Live sync is available.'
+          : 'Battle.net not connected yet. Use Connect Battle.net first.';
+      } catch (_) {
+        authStatus.textContent = 'Local API server unavailable.';
+      }
+    }
+
+    function summarizeEpic(epicList) {
+      const summary = epicList.reduce((acc, e) => ({ total: acc.total + e.total, done: acc.done + e.done }), { total: 0, done: 0 });
+      const pct = summary.total ? Math.round(summary.done / summary.total * 100) : 0;
+      return { ...summary, pct };
+    }
+
+    function renderEpic(epicList, summaryLabel) {
+      const summary = summarizeEpic(epicList);
+      document.getElementById('progressSummary').textContent = `${summaryLabel}: ${summary.done}/${summary.total} completed (${summary.pct}%).`;
+      document.getElementById('overallProgressFill').style.width = `${summary.pct}%`;
+
+      localStorage.setItem(wowAggregateKey, JSON.stringify({
+        done: summary.done,
+        total: summary.total,
+        pct: summary.pct,
+        updatedAt: new Date().toISOString()
+      }));
+
+      grid.innerHTML = '';
+      epicList.forEach(exp => {
+        const c = document.createElement('article');
+        c.className = 'exp-card';
+        const isComplete = exp.total > 0 && exp.pct >= 100;
+        c.innerHTML = `
+          ${isComplete ? '<div class="completion-badge" title="Expansion completed">✓</div>' : ''}
+          <h3>${exp.key}</h3>
+          <div class="subline">${exp.done}/${exp.total} done • ${exp.pct}%</div>
+          <div class="meter"><span style="width:${exp.pct}%"></span></div>
+        `;
+
+        const themeColor = hoverColor[exp.key] || 'rgba(90, 150, 255, .95)';
+        c.style.color = themeColor;
+        c.style.borderColor = themeColor;
+        c.style.transition = 'transform .16s, box-shadow .18s, border-color .18s, color .18s';
+
+        if (exp.img) {
+          const imagePath = `Images/${exp.img}`;
+          c.style.background = `linear-gradient(140deg, rgba(3,10,21,0.60), rgba(12,26,49,0.75)), url("${imagePath}") center/cover no-repeat`;
+          c.style.backgroundBlendMode = 'overlay';
+          c.style.backgroundClip = 'padding-box';
+          c.style.borderColor = themeColor;
+        }
+
+        const meterFill = c.querySelector('.meter span');
+        meterFill.style.background = themeColor;
+        meterFill.style.boxShadow = `0 0 10px 2px ${themeColor}`;
+
+        c.addEventListener('mouseover', () => {
+          c.style.boxShadow = `0 0 24px 6px ${themeColor}`;
+          c.style.transform = 'translateY(-3px) scale(1.02)';
+        });
+        c.addEventListener('mouseout', () => {
+          c.style.boxShadow = '0 0 0 rgba(0,0,0,0)';
+          c.style.transform = '';
+        });
+
+        c.onclick = () => {
+          window.location.href = exp.file;
+        };
+        grid.appendChild(c);
+      });
+    }
+
+    function aggregateExpansionResponse(expansionData) {
+      const totals = expansionData?.mappedTotals || {};
+      let done = 0;
+      let total = 0;
+
+      Object.keys(totals).forEach(key => {
+        const t = Number(totals[key]);
+        const d = Number(expansionData?.[key]);
+        if (Number.isFinite(t) && t > 0 && Number.isFinite(d) && d >= 0) {
+          total += t;
+          done += d;
+        }
+      });
+
+      return { done, total, pct: total ? Math.round(done / total * 100) : 0 };
+    }
+
+    async function loadLiveEpic(localEpic) {
+      const { realm, character } = readSelectedCharacter();
+
+      localStorage.setItem(wowRealmKey, realm);
+      localStorage.setItem(wowCharacterKey, character);
+
+      const results = await Promise.all(expansions.map(async (exp) => {
+        try {
+          const response = await fetch(`http://localhost:3000/api/progress/wow?realm=${encodeURIComponent(realm)}&character=${encodeURIComponent(character)}&expansion=${encodeURIComponent(exp.key)}`);
+          if (!response.ok) return null;
+          const json = await response.json();
+          const aggregate = aggregateExpansionResponse(json);
+          return { ...exp, ...aggregate, source: 'live' };
+        } catch (_) {
+          return null;
+        }
+      }));
+
+      const liveCount = results.filter(Boolean).length;
+      if (!liveCount) return null;
+
+      return expansions.map((exp, index) => {
+        const live = results[index];
+        if (live) return live;
+        const fallback = localEpic[index];
+        return { ...fallback, source: 'local' };
+      });
+    }
+
+    async function init() {
+      applyCharacterToInputs();
+      await refreshBattleNetStatus();
+      const localEpic = computeLocalEpic();
+      renderEpic(localEpic, 'WoW progress');
+
+      const liveEpic = await loadLiveEpic(localEpic);
+      if (liveEpic) {
+        renderEpic(liveEpic, 'WoW progress (live)');
+      }
+    }
+
+    document.getElementById('connectBattleNet').addEventListener('click', () => {
+      window.location.href = 'http://localhost:3000/api/blizzard/login';
+    });
+
+    document.getElementById('applyCharacter').addEventListener('click', () => {
+      const realm = realmInput.value.trim().toLowerCase();
+      const character = characterInput.value.trim().toLowerCase();
+      if (!realm || !character) return;
+      localStorage.setItem(wowRealmKey, realm);
+      localStorage.setItem(wowCharacterKey, character);
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('realm', realm);
+      nextUrl.searchParams.set('character', character);
+      window.location.href = nextUrl.toString();
+    });
+
+    init();
+  </script>
+</body>
+</html>

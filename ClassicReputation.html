@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classic Reputations - Expansion Completionist</title>
+  <style>
+    :root {
+      --panel: rgba(3, 8, 17, .82);
+      --line: rgba(110, 170, 230, .32);
+      --gold: rgba(255, 224, 95, .95);
+      --text: #eaf4ff;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at 30% 20%, #0f1f36 0%, #040815 58%, #02040a 100%);
+      background-attachment: fixed;
+    }
+
+    .container {
+      width: min(1200px, 96vw);
+      margin: 22px auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 0 22px rgba(0, 0, 0, .42);
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar a,
+    .toolbar button {
+      text-decoration: none;
+      border: 1px solid rgba(176, 218, 255, .48);
+      background: rgba(6, 20, 40, .74);
+      color: #eaf4ff;
+      border-radius: 8px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: .86rem;
+    }
+
+    .toolbar button:hover,
+    .toolbar a:hover {
+      background: rgba(20, 45, 75, .84);
+    }
+
+    .sub {
+      color: rgba(225, 240, 255, .9);
+      margin: 4px 0 8px 0;
+    }
+
+    .meter {
+      margin-top: 10px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, .44);
+      border: 1px solid rgba(220, 220, 220, .26);
+      overflow: hidden;
+    }
+
+    .meter span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #ffe36f, #56df6c);
+      box-shadow: 0 0 12px rgba(255, 227, 111, .65);
+      transition: width .3s ease;
+    }
+
+    .summary {
+      margin-top: 8px;
+      font-size: .95rem;
+      color: rgba(235, 244, 255, .95);
+    }
+
+    .meta {
+      margin-top: 4px;
+      color: rgba(190, 214, 236, .86);
+      font-size: .83rem;
+    }
+
+    .groups {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .group {
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 10px;
+      background: rgba(4, 10, 22, .78);
+      padding: 11px;
+    }
+
+    .group h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: #fff5c8;
+    }
+
+    .group .group-sub {
+      margin-top: 5px;
+      font-size: .84rem;
+      color: rgba(216, 232, 248, .9);
+    }
+
+    .rep-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+    }
+
+    .rep-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .85rem;
+      border-bottom: 1px dashed rgba(255, 255, 255, .12);
+      padding-bottom: 6px;
+    }
+
+    .rep-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .rep-name {
+      color: rgba(236, 246, 255, .98);
+    }
+
+    .standing {
+      font-size: .75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      white-space: nowrap;
+    }
+
+    .standing-exalted { background: rgba(23, 128, 54, .75); color: #e8ffe8; border-color: rgba(118, 255, 158, .55); }
+    .standing-revered { background: rgba(15, 100, 52, .75); color: #dcfff0; border-color: rgba(95, 225, 160, .45); }
+    .standing-honored { background: rgba(26, 78, 145, .75); color: #e6f2ff; border-color: rgba(126, 186, 255, .52); }
+    .standing-friendly { background: rgba(14, 88, 34, .75); color: #e5ffe8; border-color: rgba(93, 220, 124, .4); }
+    .standing-neutral { background: rgba(112, 93, 18, .78); color: #fff7d7; border-color: rgba(255, 219, 108, .5); }
+    .standing-unfriendly,
+    .standing-hostile,
+    .standing-hated { background: rgba(123, 43, 33, .78); color: #ffe3df; border-color: rgba(255, 150, 130, .5); }
+    .standing-missing,
+    .standing-unknown { background: rgba(85, 85, 85, .75); color: #f0f0f0; border-color: rgba(210, 210, 210, .35); }
+
+    .status {
+      margin-top: 10px;
+      color: rgba(206, 226, 245, .9);
+      font-size: .84rem;
+    }
+
+    .error {
+      margin-top: 10px;
+      border: 1px solid rgba(255, 117, 117, .5);
+      background: rgba(80, 10, 10, .45);
+      color: #ffd8d8;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: .84rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top">
+      <h1 style="margin:0">Classic Reputations</h1>
+      <div class="toolbar">
+        <a href="Classic.html">Back to Classic</a>
+        <a href="WorldofWarcraft.html">Back to WoW Expansions</a>
+        <button id="refreshBtn" type="button">Refresh Now</button>
+      </div>
+    </div>
+
+    <p class="sub">All sections below are subtitles of the same Classic reputation progress pool and contribute to one overall Classic Exalted percentage.</p>
+    <div id="summary" class="summary">Loading Classic reputations...</div>
+    <div class="meter"><span id="meterFill"></span></div>
+    <div id="meta" class="meta"></div>
+    <div id="status" class="status"></div>
+    <div id="errorBox" class="error"></div>
+
+    <div id="groups" class="groups"></div>
+  </div>
+
+  <script>
+    const CACHE_KEY = 'expansionCompletionistClassicRepCache_v1';
+    const wowRealmKey = 'expansionCompletionistBnetRealm';
+    const wowCharacterKey = 'expansionCompletionistBnetCharacter';
+
+    const REP_GROUPS = [
+      {
+        title: 'Classic',
+        names: [
+          'Argent Dawn', 'Bloodsail Buccaneers', 'Brood of Nozdormu', 'Cenarion Circle',
+          'Darkmoon Faire', 'Gelkis Clan Centaur', 'Hydraxian Waterlords', 'Magram Clan Centaur',
+          'Ravenholdt', 'Thorium Brotherhood', 'Timbermaw Hold', 'Wintersaber Trainers'
+        ]
+      },
+      {
+        title: 'Steamwheedle Cartel',
+        names: ['Booty Bay', 'Everlook', 'Gadgetzan', 'Ratchet']
+      },
+      {
+        title: 'Horde Forces',
+        names: ["Brawl'gar Arena", 'Frostwolf Clan', 'The Defilers', 'Warsong Outriders']
+      },
+      {
+        title: 'Alliance Forces',
+        names: ["Bizmo's Brawlpub", 'Silverwing Sentinels', 'Stormpike Guard', 'The League of Arathor']
+      },
+      {
+        title: 'Horde',
+        names: [
+          'Bilgewater Cartel', 'Darkspear Trolls', 'Dark Talons', 'Huojin Pandaren',
+          'Orgrimmar', 'Silvermoon City', 'Thunder Bluff', 'Undercity'
+        ]
+      },
+      {
+        title: 'Alliance',
+        names: [
+          'Darnassus', 'Exodar', 'Gilneas', 'Gnomeregan',
+          'Ironforge', 'Obsidian Warders', 'Stormwind', 'Tushui Pandaren'
+        ]
+      }
+    ];
+
+    function normalizeName(value) {
+      return String(value || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function standingClass(label) {
+      const key = String(label || 'Unknown').toLowerCase();
+      if (key.includes('exalted')) return 'standing-exalted';
+      if (key.includes('revered')) return 'standing-revered';
+      if (key.includes('honored')) return 'standing-honored';
+      if (key.includes('friendly')) return 'standing-friendly';
+      if (key.includes('neutral')) return 'standing-neutral';
+      if (key.includes('unfriendly')) return 'standing-unfriendly';
+      if (key.includes('hostile')) return 'standing-hostile';
+      if (key.includes('hated')) return 'standing-hated';
+      if (key.includes('not encountered')) return 'standing-missing';
+      return 'standing-unknown';
+    }
+
+    function parseStanding(entry) {
+      if (!entry) return { label: 'Not Encountered', isExalted: false };
+      const tier = Number(entry.standingTier);
+      const label = String(entry.standingName || 'Unknown');
+      const exalted = tier === 7 || label.toLowerCase().includes('exalted');
+      return { label, isExalted: exalted };
+    }
+
+    function readRealmCharacter() {
+      const params = new URLSearchParams(window.location.search);
+      const realm = (params.get('realm') || localStorage.getItem(wowRealmKey) || 'darksorrow').toLowerCase();
+      const character = (params.get('character') || localStorage.getItem(wowCharacterKey) || 'kazuhira').toLowerCase();
+      localStorage.setItem(wowRealmKey, realm);
+      localStorage.setItem(wowCharacterKey, character);
+      return { realm, character };
+    }
+
+    function buildLookup(details) {
+      const byName = new Map();
+      (details || []).forEach(entry => {
+        const key = normalizeName(entry?.name);
+        if (key) byName.set(key, entry);
+      });
+      return byName;
+    }
+
+    function renderFromDetails(payload, realm, character) {
+      const byName = buildLookup(payload?.details || []);
+      const groupsRoot = document.getElementById('groups');
+      groupsRoot.innerHTML = '';
+      const tracked = payload?.tracked || null;
+      const trackedGroups = new Map((tracked?.groups || []).map(group => [normalizeName(group.title), group]));
+
+      let overallTotal = 0;
+      let overallExalted = 0;
+
+      REP_GROUPS.forEach(group => {
+        const box = document.createElement('article');
+        box.className = 'group';
+
+        const list = document.createElement('ul');
+        list.className = 'rep-list';
+
+        const trackedGroup = trackedGroups.get(normalizeName(group.title));
+        let groupTotal = 0;
+        let groupExalted = 0;
+
+        group.names.forEach(repName => {
+          const entry = byName.get(normalizeName(repName));
+          const parsed = parseStanding(entry);
+          groupTotal += 1;
+          overallTotal += 1;
+          if (parsed.isExalted) {
+            groupExalted += 1;
+            overallExalted += 1;
+          }
+
+          const li = document.createElement('li');
+          li.className = 'rep-row';
+          li.innerHTML = `
+            <span class="rep-name">${repName}</span>
+            <span class="standing ${standingClass(parsed.label)}">${parsed.label}</span>
+          `;
+          list.appendChild(li);
+        });
+
+        const shownTotal = Number.isFinite(Number(trackedGroup?.total)) ? Number(trackedGroup.total) : groupTotal;
+        const shownExalted = Number.isFinite(Number(trackedGroup?.exalted)) ? Number(trackedGroup.exalted) : groupExalted;
+        const pct = Number.isFinite(Number(trackedGroup?.pct)) ? Number(trackedGroup.pct) : (groupTotal ? Math.round((groupExalted / groupTotal) * 1000) / 10 : 0);
+        box.innerHTML = `<h2>${group.title}</h2><div class="group-sub">${shownExalted}/${shownTotal} exalted (${pct}%)</div>`;
+        box.appendChild(list);
+        groupsRoot.appendChild(box);
+      });
+
+      const shownTotal = Number.isFinite(Number(tracked?.total)) ? Number(tracked.total) : overallTotal;
+      const shownExalted = Number.isFinite(Number(tracked?.exalted)) ? Number(tracked.exalted) : overallExalted;
+      const shownPct = Number.isFinite(Number(tracked?.pct)) ? Number(tracked.pct) : (overallTotal ? Math.round((overallExalted / overallTotal) * 1000) / 10 : 0);
+      document.getElementById('summary').textContent = `Classic reputations: ${shownExalted}/${shownTotal} exalted (${shownPct}%).`;
+      document.getElementById('meterFill').style.width = `${shownPct}%`;
+
+      const mapped = payload?.mapped || { exalted: 0, total: 0 };
+      const scanned = Array.isArray(payload?.charactersScanned) ? payload.charactersScanned : [];
+      const scopeLabel = payload?.scope === 'account' ? 'Account-wide best standings' : 'Character standings only';
+      const preview = scanned.slice(0, 4).map(item => `${item.character}-${item.realm}`).join(', ');
+      const overflow = scanned.length > 4 ? ` +${scanned.length - 4} more` : '';
+      document.getElementById('meta').textContent = `Primary character: ${character}-${realm} | ${scopeLabel} | Tracked set: ${shownExalted}/${shownTotal} | Mapped set: ${mapped.exalted}/${mapped.total} | Updated: ${payload?.updatedAt || 'n/a'}`;
+      document.getElementById('status').textContent = scanned.length ? `Live sync is enabled across ${scanned.length} character(s): ${preview}${overflow}. Auto-refresh runs every 60 seconds.` : 'Live sync is enabled (auto-refresh every 60 seconds).';
+    }
+
+    function showError(message) {
+      const box = document.getElementById('errorBox');
+      box.style.display = 'block';
+      box.textContent = message;
+    }
+
+    function hideError() {
+      const box = document.getElementById('errorBox');
+      box.style.display = 'none';
+      box.textContent = '';
+    }
+
+    async function loadLiveReputations() {
+      const { realm, character } = readRealmCharacter();
+      hideError();
+      document.getElementById('status').textContent = 'Syncing with Blizzard API...';
+
+      try {
+        const resp = await fetch(`http://localhost:3000/api/progress/wow/reputations?realm=${encodeURIComponent(realm)}&character=${encodeURIComponent(character)}&expansion=Classic`);
+        if (!resp.ok) {
+          const errText = await resp.text();
+          throw new Error(errText || `HTTP ${resp.status}`);
+        }
+        const payload = await resp.json();
+        localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+        renderFromDetails(payload, realm, character);
+      } catch (err) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          try {
+            const payload = JSON.parse(cached);
+            renderFromDetails(payload, realm, character);
+            showError(`Live sync unavailable right now. Showing cached data. (${err.message})`);
+            return;
+          } catch (_) {
+            // If cache parse fails, continue to plain error.
+          }
+        }
+        showError(`Failed to load reputations from API: ${err.message}`);
+        document.getElementById('status').textContent = 'Live sync failed.';
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      loadLiveReputations();
+    });
+
+    loadLiveReputations();
+    setInterval(loadLiveReputations, 60000);
+  </script>
+</body>
+</html>

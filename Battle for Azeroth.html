@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Battle for Azeroth - World of Warcraft Legendary</title>
+  <style>
+    body { margin:0; min-height:100vh; background: radial-gradient(circle at 30% 20%, #0f1f36 0%, #040815 58%, #02040a 100%); background-attachment: fixed; color:#eaf4ff; font-family:'Segoe UI',sans-serif; }
+    .container { width:min(1150px, 96vw); margin:24px auto; background: rgba(3, 8, 17, .76); border: 1px solid rgba(110, 170, 230, .3); border-radius: 14px; padding: 18px; box-shadow: 0 0 20px rgba(0, 0, 0, .4); }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .sub { color: rgba(225, 240, 255, .9); }
+    .music-toggle { border: 1px solid rgba(180,220,255,.5); background: rgba(5,20,40,.7); color: #eaf4ff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: .86rem; }
+    .music-toggle:hover { background: rgba(20,45,75,.85); }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .exp-card { min-height: 130px; border-radius: 12px; padding: 14px; background: linear-gradient(140deg, rgba(3,10,21,.92), rgba(12,26,49,.86)); border:1px solid rgba(107,180,255,.24); color: #f4fbff; transition: transform .16s, box-shadow .18s, border-color .18s, color .18s; text-decoration: none; display:block; }
+    .exp-card:hover { transform: translateY(-2px); box-shadow:0 8px 20px rgba(70, 153, 255, .35); }
+    .exp-card h3 { margin: 0 0 6px 0; font-size: 1.15rem; color: #ffffff; }
+    .exp-card .subline { font-size: .88rem; color: rgba(233, 244, 255, .95); margin: 0 0 8px 0; }
+    .card-meter { margin-top: 8px; height: 8px; border-radius: 100px; background: rgba(255,255,255,.13); overflow:hidden; border: 1px solid rgba(255,255,255,.2); }
+    .card-meter span { display:block; height:100%; width:0; background: linear-gradient(90deg, #3dd9ff, #94beff); transition: width .25s ease; }
+    .card-summary { margin-top: 6px; font-size: .75rem; color: rgba(214, 230, 255, .88); }
+    .card-summary strong { color: #fff; }
+    .meter { margin-top: 14px; height: 12px; border-radius: 10px; background: rgba(0,0,0,.4); border:1px solid rgba(192, 220, 255, .35); overflow:hidden; }
+    .meter span { display:block; height:100%; width:0; background: linear-gradient(90deg, #3dd9ff, #94beff); box-shadow: 0 0 10px rgba(75, 170, 255, .7); transition: width .25s ease; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-row">
+      <h1 style="margin:0">Battle for Azeroth</h1>
+      <button id="musicToggle" class="music-toggle" type="button">Mute Music</button>
+    </div>
+    <p class="sub">Click a section block to see or add goals for this expansion.</p>
+    <p><a href="WorldofWarcraft.html" style="color:#7fdaff; text-decoration:none">← Back to Road to 100%</a></p>
+    <div id="progressSummary" class="sub" style="margin:10px 0 6px 0">Loading progress…</div>
+    <div class="meter"><span id="progressFill"></span></div>
+
+    <div class="grid">
+      <a class="exp-card" href="#" data-category="Achievements" onclick="alert('Add Achievements goals for Battle for Azeroth'); return false;">
+        <h3>Achievements</h3>
+        <p class="subline">Add Achievements goals for Battle for Azeroth here.</p>
+        <div class="card-summary">0%</div>
+        <div class="card-meter"><span></span></div>
+      </a>
+      <a class="exp-card" href="#" data-category="Reputation" onclick="alert('Add Reputation goals for Battle for Azeroth'); return false;">
+        <h3>Reputation</h3>
+        <p class="subline">Add Reputation goals for Battle for Azeroth here.</p>
+        <div class="card-summary">0%</div>
+        <div class="card-meter"><span></span></div>
+      </a>
+      <a class="exp-card" href="#" data-category="Pet Journal" onclick="alert('Add Pet Journal goals for Battle for Azeroth'); return false;">
+        <h3>Pet Journal</h3>
+        <p class="subline">Add Pet Journal goals for Battle for Azeroth here.</p>
+        <div class="card-summary">0%</div>
+        <div class="card-meter"><span></span></div>
+      </a>
+      <a class="exp-card" href="#" data-category="Mounts" onclick="alert('Add Mounts goals for Battle for Azeroth'); return false;">
+        <h3>Mounts</h3>
+        <p class="subline">Add Mounts goals for Battle for Azeroth here.</p>
+        <div class="card-summary">0%</div>
+        <div class="card-meter"><span></span></div>
+      </a>
+      <a class="exp-card" href="#" data-category="Appearances" onclick="alert('Add Appearances goals for Battle for Azeroth'); return false;">
+        <h3>Appearances</h3>
+        <p class="subline">Add Appearances goals for Battle for Azeroth here.</p>
+        <div class="card-summary">0%</div>
+        <div class="card-meter"><span></span></div>
+      </a>
+      <a class="exp-card" href="#" data-category="Toys" onclick="alert('Add Toys goals for Battle for Azeroth'); return false;">
+        <h3>Toys</h3>
+        <p class="subline">Add Toys goals for Battle for Azeroth here.</p>
+        <div class="card-summary">0%</div>
+        <div class="card-meter"><span></span></div>
+      </a>
+      <a class="exp-card" href="#" data-category="Companions" onclick="alert('Add Companions goals for Battle for Azeroth'); return false;">
+        <h3>Companions</h3>
+        <p class="subline">Add Companions goals for Battle for Azeroth here.</p>
+        <div class="card-summary">0%</div>
+        <div class="card-meter"><span></span></div>
+      </a>
+      <a class="exp-card" href="#" data-category="Title" onclick="alert('Add Title goals for Battle for Azeroth'); return false;">
+        <h3>Title</h3>
+        <p class="subline">Add Title goals for Battle for Azeroth here.</p>
+        <div class="card-summary">0%</div>
+        <div class="card-meter"><span></span></div>
+      </a>
+    </div>
+  </div>
+  <script>
+    const expansionName = "Battle for Azeroth";
+    const expansionColor = "rgba(200, 200, 210, .95)";
+    const expansionImage = "bfa.png";
+    const expansionTracks = ['Battle for Azeroth Login Screen [Official Main Theme & Animation].mp3'];
+    const muteStorageKey = 'taskManaNexusExpansionMusicMuted';
+    let isMuted = localStorage.getItem(muteStorageKey) === '1';
+    let themeAudio = null;
+
+    document.body.style.background = `linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url('Images/${expansionImage}') center center/cover no-repeat`;
+    document.body.style.backgroundAttachment = 'fixed';
+    document.querySelector('.container').style.borderColor = expansionColor;
+
+    function updateMusicToggleLabel() {
+      const btn = document.getElementById('musicToggle');
+      if (!btn) return;
+      btn.textContent = isMuted ? 'Unmute Music' : 'Mute Music';
+    }
+
+    document.getElementById('musicToggle').addEventListener('click', () => {
+      isMuted = !isMuted;
+      localStorage.setItem(muteStorageKey, isMuted ? '1' : '0');
+      if (themeAudio) {
+        themeAudio.muted = isMuted;
+      }
+      updateMusicToggleLabel();
+    });
+
+    updateMusicToggleLabel();
+
+    function startExpansionTheme() {
+      if (!Array.isArray(expansionTracks) || !expansionTracks.length) return;
+      const pick = expansionTracks[Math.floor(Math.random() * expansionTracks.length)];
+      const audio = new Audio(`music/${pick}`);
+      themeAudio = audio;
+      const targetVolume = 0.1;
+      let fadeTimer = null;
+
+      const fadeIn = () => {
+        if (fadeTimer) clearInterval(fadeTimer);
+        audio.volume = 0;
+        const steps = 20;
+        let step = 0;
+        fadeTimer = setInterval(() => {
+          step += 1;
+          audio.volume = Math.min(targetVolume, (targetVolume / steps) * step);
+          if (step >= steps) {
+            clearInterval(fadeTimer);
+            fadeTimer = null;
+          }
+        }, 120);
+      };
+
+      audio.loop = false;
+      audio.muted = isMuted;
+      audio.addEventListener('ended', () => {
+        audio.currentTime = 0;
+        audio.play().then(fadeIn).catch(() => {});
+      });
+
+      audio.play().then(fadeIn).catch(() => {
+        const resumeOnInteraction = () => {
+          audio.play().then(fadeIn).catch(() => {});
+          window.removeEventListener('click', resumeOnInteraction);
+          window.removeEventListener('keydown', resumeOnInteraction);
+        };
+        window.addEventListener('click', resumeOnInteraction, { once: true });
+        window.addEventListener('keydown', resumeOnInteraction, { once: true });
+      });
+    }
+
+    const state = JSON.parse(localStorage.getItem('taskManaNexusState_v1') || '{}');
+    const goals = Array.isArray(state.legendaryGoals) ? state.legendaryGoals : [];
+    const myGoals = goals.filter(g => g.category === 'World of Warcraft' && (g.subcategory||'').toLowerCase().includes(expansionName.toLowerCase()));
+    const cardEls = document.querySelectorAll('.exp-card');
+
+    const bnetCategoryKey = {
+      'Achievements': 'achievements',
+      'Reputation': 'reputations',
+      'Pet Journal': 'pets',
+      'Mounts': 'mounts',
+      'Appearances': 'appearances',
+      'Weapons': 'weapons',
+      'Title': 'titles',
+      'Toys': 'toys',
+      'Companions': 'companions'
+    };
+
+    function renderProgress(blizzardData = null, realm = '', character = '') {
+      let total = 0;
+      let done = 0;
+      let syncedCategories = 0;
+      let fallbackCategories = 0;
+
+      cardEls.forEach(card => {
+        const category = card.dataset.category;
+        const blizzardKey = bnetCategoryKey[category];
+        const hasExpansionData = !!blizzardData && blizzardData.mode === 'expansion' && !!blizzardKey;
+        const isMapped = hasExpansionData && !!blizzardData?.mappedCategories?.[blizzardKey];
+        const mappedCount = hasExpansionData ? blizzardData[blizzardKey] : null;
+        const fallbackCount = hasExpansionData ? blizzardData?.accountFallback?.[blizzardKey] : null;
+        const hasBlizzardCount = hasExpansionData && (Number.isFinite(mappedCount) || Number.isFinite(fallbackCount));
+
+        let cardDone = 0;
+        let cardTotal = 0;
+        let cardPct = 0;
+        let summaryHtml = '';
+
+        if (hasBlizzardCount) {
+          if (isMapped && Number.isFinite(mappedCount)) {
+            cardDone = mappedCount;
+            cardTotal = Number.isFinite(blizzardData?.mappedTotals?.[blizzardKey]) ? blizzardData.mappedTotals[blizzardKey] : 0;
+            cardPct = cardTotal ? Math.round(cardDone / cardTotal * 100) : 0;
+            summaryHtml = cardTotal
+              ? `<strong>${cardPct}%</strong> (${cardDone}/${cardTotal}) Blizzard mapped`
+              : `<strong>${cardDone}</strong> collected (Blizzard mapped)`;
+            syncedCategories += 1;
+          } else {
+            cardDone = Number.isFinite(fallbackCount) ? fallbackCount : 0;
+            cardTotal = cardDone;
+            cardPct = cardTotal > 0 ? 100 : 0;
+            summaryHtml = `<strong>${cardDone}</strong> account-wide (needs expansion map)`;
+            fallbackCategories += 1;
+          }
+        } else {
+          const categoryGoals = myGoals.filter(g => (g.subcategory||'').toLowerCase().includes(category.toLowerCase()));
+          cardDone = categoryGoals.filter(g => g.done).length;
+          cardTotal = categoryGoals.length;
+          cardPct = cardTotal ? Math.round(cardDone / cardTotal * 100) : 0;
+          summaryHtml = `<strong>${cardPct}%</strong> (${cardDone}/${cardTotal})`;
+        }
+
+        const meterFill = card.querySelector('.card-meter span');
+        meterFill.style.width = cardPct + '%';
+        meterFill.style.background = expansionColor;
+
+        const summaryText = card.querySelector('.card-summary');
+        summaryText.innerHTML = summaryHtml;
+
+        total += cardTotal;
+        done += cardDone;
+        card.style.borderColor = expansionColor;
+      });
+
+      const parentPct = total ? Math.round(done / total * 100) : 0;
+      const summaryEl = document.getElementById('progressSummary');
+      if (syncedCategories > 0 || fallbackCategories > 0) {
+        summaryEl.textContent = `${expansionName} Blizzard sync for ${character}-${realm}: ${done}/${total} (${parentPct}%). Mapped: ${syncedCategories}, fallback: ${fallbackCategories}.`;
+      } else {
+        summaryEl.textContent = `${expansionName} progress: ${done}/${total} completed (${parentPct}%).`;
+      }
+      document.getElementById('progressFill').style.width = parentPct + '%';
+      document.getElementById('progressFill').style.background = expansionColor;
+    }
+
+    async function applyBlizzardProgress() {
+      const params = new URLSearchParams(window.location.search);
+      const realm = (params.get('realm') || localStorage.getItem('taskManaNexusBnetRealm') || 'darksorrow').toLowerCase();
+      const character = (params.get('character') || localStorage.getItem('taskManaNexusBnetCharacter') || 'kazuhira').toLowerCase();
+
+      localStorage.setItem('taskManaNexusBnetRealm', realm);
+      localStorage.setItem('taskManaNexusBnetCharacter', character);
+
+      renderProgress();
+
+      try {
+        const resp = await fetch(`http://localhost:3000/api/progress/wow?realm=${encodeURIComponent(realm)}&character=${encodeURIComponent(character)}&expansion=${encodeURIComponent(expansionName)}`);
+        if (!resp.ok) return;
+        const json = await resp.json();
+        renderProgress(json, realm, character);
+      } catch (_) {
+        // Keep local goal view if Blizzard endpoint is unavailable.
+      }
+    }
+
+    applyBlizzardProgress();
+    startExpansionTheme();
+  </script>
+</body>
+</html>

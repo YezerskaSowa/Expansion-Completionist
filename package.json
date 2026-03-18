@@ -1,0 +1,31 @@
+{
+  "name": "expansion-completionist",
+  "version": "1.0.0",
+  "description": "Standalone World of Warcraft expansion completion tracker powered by Battle.net data.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^26.0.0",
+    "electron-builder": "^24.6.0"
+  },
+  "build": {
+    "appId": "com.expansioncompletionist.app",
+    "productName": "Expansion Completionist",
+    "files": [
+      "**/*",
+      "!node_modules/**/node_modules/**"
+    ],
+    "directories": {
+      "buildResources": "build"
+    }
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "node-fetch": "^3.3.2"
+  }
+}
